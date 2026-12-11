@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.9.0 preview.
+Local-first encrypted image steganography. Prototype v0.9.1 preview.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -30,7 +30,7 @@ SHA-256 file fingerprints and self-signed ECDSA P-256 ownership claims (not proo
 
 ## Workspace dashboard
 
-Choose tools from the overview, desktop sidebar or mobile dock. Each tool opens its own hash-routed workspace, preserving form state during navigation. QR camera and active optical loops are stopped when leaving their workspace (pending sender initialization is not yet fully cancellable). Existing protocol formats are unchanged.
+Choose tools from the overview, desktop sidebar or mobile dock. Each tool opens its own hash-routed workspace, preserving form state during navigation. QR camera and active optical loops are stopped when leaving their workspace. Existing protocol formats are unchanged. Drag-and-drop zones supplement native file pickers, passwords can be revealed, and length guidance is heuristic rather than an entropy estimate. Separate transmit/receive tabs stop active optical sessions when switching. Generated PNGs have thumbnails and can be downloaded together as an uncompressed ZIP archive.
 
 ## Offline application
 

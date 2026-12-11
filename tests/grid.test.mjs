@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createFrames,GridReceiver,toCells,fromCells,parse,sample,COLORS,SIDE,CHUNK,LIMIT} from '../grid.mjs';
+import {pack,unpack} from '../codec.mjs';
+const payload=n=>Uint8Array.from({length:n},(_,i)=>(i*37+i%7)&255);
+test('colour cell round trip',async()=>{const [f]=await createFrames(payload(200));assert.deepEqual(fromCells(toCells(f)),f)});
+test('sample synthetic RGB grid',async()=>{const [f]=await createFrames(payload(200)),cells=toCells(f),data=new Uint8ClampedArray(SIDE*SIDE*4);cells.forEach((c,i)=>data.set([...COLORS[c],255],i*4));assert.deepEqual(sample({data,width:SIDE,height:SIDE}),f)});
+test('out of order, duplicates and one missing per group',async()=>{const p=payload(CHUNK*8+13),fs=await createFrames(p),rx=new GridReceiver();for(const f of fs.reverse()){const h=parse(f);if(!h.parity&&h.index%4===0)continue;rx.accept(f);rx.accept(f)}assert.ok(rx.complete);assert.equal(rx.repaired,3);assert.deepEqual(await rx.packet(),p)});
+test('two missing in group cannot recover',async()=>{const fs=await createFrames(payload(CHUNK*4)),rx=new GridReceiver();for(const f of fs){const h=parse(f);if(h.parity||h.index>1)rx.accept(f)}assert.equal(rx.complete,false);await assert.rejects(rx.packet(),/Missing/)});
+test('corruption rejected',async()=>{const [f]=await createFrames(payload(50));f[100]^=1;assert.throws(()=>parse(f),/checksum/)});
+test('mixed transfers rejected',async()=>{const rx=new GridReceiver();rx.accept((await createFrames(payload(50)))[0]);assert.throws(()=>rx.accept((await createFrames(payload(50)))[0]),/Different/)});
+test('limit enforced',async()=>{await assert.rejects(createFrames(new Uint8Array(LIMIT+1)),/256/)});
+test('encrypted round trip and wrong password',async()=>{const p=payload(1300),rx=new GridReceiver();for(const f of await createFrames(await pack(p,'sample.bin','test-password')))rx.accept(f);const packet=await rx.packet();assert.deepEqual((await unpack(packet,'test-password')).bytes,p);await assert.rejects(unpack(packet,'wrong-password'))});

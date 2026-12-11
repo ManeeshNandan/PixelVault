@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 const root='http://127.0.0.1:8000/';
 async function cover(page){return Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const ctx=c.getContext('2d');ctx.fillStyle='#886633';ctx.fillRect(0,0,320,240);return c.toDataURL('image/png').split(',')[1]}),'base64')}
 test('dashboard routes, transfer tabs and password controls',async({page})=>{
@@ -29,3 +31,15 @@ test('offline cache contains every runtime asset',async({page})=>{await page.got
 
 test('offline QR generation in already loaded workspace',async({page,context})=>{await page.goto(root+'#settings');await expect(page.locator('#offlineState')).toHaveText('Offline assets ready',{timeout:30000});await context.setOffline(true);await page.locator('nav [data-route=optical]').click();await page.locator('#txText').fill('offline in-session test');await page.locator('#txPw').fill('test password');await page.locator('#txStart').click();await expect(page.locator('#qr')).toBeVisible({timeout:30000});await page.locator('#txStop').click()});
 test('capture real dashboard and mobile screenshots',async({page},testInfo)=>{await page.setViewportSize({width:1440,height:1000});await page.goto(root);await expect(page.locator('.tile-encode')).toBeVisible();await page.screenshot({path:testInfo.outputPath('dashboard-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:testInfo.outputPath('dashboard-mobile.png'),fullPage:true});await page.locator('.tile-encode').click();await expect(page.locator('#cover')).toBeVisible();await page.screenshot({path:testInfo.outputPath('encode-mobile.png'),fullPage:true})});
+
+test('offline startup after actual origin shutdown',async({page,context})=>{
+ const port=8127,base='http://127.0.0.1:'+port+'/';
+ const server=spawn('python3',['-u','-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'});
+ try{
+  await expect.poll(async()=>{try{return (await fetch(base)).status}catch{return 0}},{timeout:10000}).toBe(200);
+  await page.goto(base+'#settings');await expect(page.locator('#offlineState')).toHaveText('Offline assets ready',{timeout:30000});
+  const exited=once(server,'exit');server.kill();await exited;
+  await expect.poll(async()=>{try{await fetch(base);return false}catch{return true}}).toBe(true);
+  const fresh=await context.newPage();await fresh.goto(base+'index.html?actual-outage=1#settings');await expect(fresh.locator('[data-page=settings]')).toBeVisible();await fresh.locator('nav [data-route=optical]').click();await fresh.locator('#txText').fill('actual outage');await fresh.locator('#txPw').fill('test password');await fresh.locator('#txStart').click();await expect(fresh.locator('#qr')).toBeVisible({timeout:30000});await fresh.locator('#txStop').click();await fresh.close();
+ }finally{if(server.exitCode===null&&!server.killed)server.kill()}
+});

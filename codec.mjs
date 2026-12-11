@@ -8,5 +8,5 @@ export async function unpack(packet,password){const header=packet.slice(0,36);if
 export function capacity(rgba){return Math.floor(rgba.length/4*3/8)}
 function offset(i){return Math.floor(i/3)*4+i%3}
 export function embed(rgba,packet){if(packet.length>capacity(rgba))throw Error('Image capacity exceeded');for(let i=0;i<packet.length*8;i++){const j=offset(i);rgba[j]=(rgba[j]&254)|((packet[i>>3]>>(7-i%8))&1)}return rgba}
-function read(rgba,n){if(n>capacity(rgba))throw Error('Truncated image');const a=new Uint8Array(n);for(let i=0;i<n*8;i++)a[i>>3]|=(rgba[offset(i)]&1)<<(7-i%8);return a}
+export function read(rgba,n){if(n>capacity(rgba))throw Error('Truncated image');const a=new Uint8Array(n);for(let i=0;i<n*8;i++)a[i>>3]|=(rgba[offset(i)]&1)<<(7-i%8);return a}
 export function extract(rgba){const h=read(rgba,36);if(!magic.every((v,i)=>h[i]===v))throw Error('No supported PixelVault payload');const n=new DataView(h.buffer).getUint32(4);if(n<20||n>capacity(rgba)-36)throw Error('Invalid payload length');return read(rgba,36+n)}

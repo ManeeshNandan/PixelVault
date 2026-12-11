@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+const root='http://127.0.0.1:8000/';
+async function cover(page){return Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const ctx=c.getContext('2d');ctx.fillStyle='#886633';ctx.fillRect(0,0,320,240);return c.toDataURL('image/png').split(',')[1]}),'base64')}
+test('dashboard routes, transfer tabs and password controls',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(root);
+ await expect(page.locator('[data-page=home]')).toBeVisible();
+ await page.locator('.tile-encode').click();await expect(page.locator('[data-page=encode]')).toBeVisible();await expect(page.locator('[data-page=decode]')).toBeHidden();
+ await page.locator('#pw').fill('unique test passphrase');await page.locator('#pw').locator('..').getByRole('button',{name:'Show password'}).click();await expect(page.locator('#pw')).toHaveAttribute('type','text');
+ await page.locator('nav [data-route=settings]').click();await page.locator('#clearPasswords').click();await expect(page.locator('#pw')).toHaveValue('');
+ await page.locator('nav [data-route=optical]').click();await page.locator('[data-page=optical]').getByRole('button',{name:'Receive',exact:true}).click();await expect(page.locator('#rxStart')).toBeVisible();await expect(page.locator('#txStart')).toBeHidden();expect(errors).toEqual([]);
+});
+test('PNG encode, wrong password, authenticated recovery and ZIP',async({page})=>{
+ await page.goto(root+'#encode');const png=await cover(page);await page.locator('#cover').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:png});await page.locator('#message').fill('PixelVault browser round trip');await page.locator('#pw').fill('test password');
+ await page.locator('#encode').click();await expect(page.locator('#generated a')).toHaveCount(1,{timeout:30000});
+ const download=page.waitForEvent('download');await page.locator('#generated a').click();const d=await download;const bytes=await readFile(await d.path());
+ const zipped=page.waitForEvent('download');await page.locator('#zipAll').click();expect((await zipped).suggestedFilename()).toBe('pixelvault-images.zip');
+ await page.locator('nav [data-route=decode]').click();await page.locator('#encoded').setInputFiles({name:'encoded.png',mimeType:'image/png',buffer:bytes});await page.locator('#dpw').fill('wrong');await page.locator('#decode').click();await expect(page.locator('#decStatus')).toContainText('Wrong password',{timeout:30000});await page.locator('#dpw').fill('test password');await page.locator('#decode').click();await expect(page.locator('#recovered pre')).toHaveText('PixelVault browser round trip',{timeout:30000});
+});
+test('offline dashboard and local QR libraries',async({page,context})=>{
+ await page.goto(root+'#settings');await expect(page.locator('#offlineState')).toHaveText('Offline assets ready',{timeout:30000});await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))});
+ await context.setOffline(true);await page.reload();await expect(page.locator('[data-page=settings]')).toBeVisible();await page.locator('nav [data-route=optical]').click();await page.locator('#txText').fill('offline test');await page.locator('#txPw').fill('test password');await page.locator('#txStart').click();await expect(page.locator('#qr')).toBeVisible({timeout:30000});await page.locator('#txStop').click();
+});
+test('mobile layout has no horizontal overflow',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto(root);await expect(page.locator('.tile-encode')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await page.locator('.tile-encode').click();await expect(page.locator('#cover')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

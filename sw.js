@@ -1,6 +1,6 @@
-const CACHE='pixelvault-v0.9.1';
+const CACHE='pixelvault-v0.9.2';
 const ROOT=new URL('./',self.location.href);
-const ASSETS=['index.html','dashboard.css','ux.mjs','zip.mjs','app.js','codec.mjs','bundle.mjs','parts.mjs','optical.mjs','optical-ui.mjs','grid.mjs','grid-ui.mjs','lab.mjs','lab-ui.mjs','security.mjs','security-ui.mjs','shell.mjs','manifest.webmanifest','icon.svg','vendor/qrcode.js','vendor/jsQR.js'].map(p=>new URL(p,ROOT).href);
+const ASSETS=['index.html','dashboard.css','ux.mjs','zip.mjs','vault-engine.mjs','vault-worker.mjs','worker-client.mjs','app.js','codec.mjs','bundle.mjs','parts.mjs','optical.mjs','optical-ui.mjs','grid.mjs','grid-ui.mjs','lab.mjs','lab-ui.mjs','security.mjs','security-ui.mjs','shell.mjs','manifest.webmanifest','icon.svg','vendor/qrcode.js','vendor/jsQR.js'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})) );await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('pixelvault-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const url=new URL(e.request.url);if(url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;if(e.request.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(new URL('index.html',ROOT).href))||fetch(e.request)})());return}if(ASSETS.includes(url.href))e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(url.href))||fetch(e.request)})())});

@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Release candidate v0.9.3 — experimental security tools, not independently audited.
+Local-first encrypted image steganography. Release candidate v0.9.4 — experimental security tools, not independently audited.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -43,6 +43,10 @@ The experimental [Python CLI](python/README.md) supports capacity, encode and de
 ## Performance and cancellation
 
 Vault encoding, decoding and ZIP generation use a dedicated module worker where supported. Browsers lacking worker canvas support use the existing synchronous-main-thread fallback; cancellation is available for worker jobs only. Image dimensions are checked before allocating canvas pixels, and worker canvases are released after processing. No benchmark or independent security audit is claimed.
+
+## Security hardening
+
+A same-origin Content Security Policy restricts script, worker and connection sources. Blob/data image previews are permitted; inline styles remain permitted for the existing interface. Clearing password inputs also restores their masked state. These measures are not a substitute for independent security review.
 
 ## Release qualification
 

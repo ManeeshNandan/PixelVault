@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.9.2 preview.
+Local-first encrypted image steganography. Release candidate v0.9.3 — experimental security tools, not independently audited.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -43,6 +43,10 @@ The experimental [Python CLI](python/README.md) supports capacity, encode and de
 ## Performance and cancellation
 
 Vault encoding, decoding and ZIP generation use a dedicated module worker where supported. Browsers lacking worker canvas support use the existing synchronous-main-thread fallback; cancellation is available for worker jobs only. Image dimensions are checked before allocating canvas pixels, and worker canvases are released after processing. No benchmark or independent security audit is claimed.
+
+## Release qualification
+
+Browser CI runs Chromium and WebKit against the actual local application, testing routes, password visibility, PNG recovery, ZIP download, offline QR generation and narrow viewport layout. See [release checklist](docs/release-checklist.md). Physical camera and mobile installation still require manual checks.
 
 ## Tests
 

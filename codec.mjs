@@ -1,0 +1,12 @@
+const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});
+const magic=te.encode('PXV1');
+function join(...parts){const out=new Uint8Array(parts.reduce((a,b)=>a+b.length,0));let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out}
+function u32(n){const a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,n);return a}
+async function key(password,salt){if(!password)throw Error('Password required');const base=await crypto.subtle.importKey('raw',te.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+export async function pack(bytes,name,password){const n=te.encode(name);if(n.length>4096)throw Error('Filename too long');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=join(u32(n.length),n,bytes);const header=join(magic,u32(data.length+16),salt,iv);const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:header},await key(password,salt),data);return join(header,new Uint8Array(cipher))}
+export async function unpack(packet,password){const header=packet.slice(0,36);if(header.length!==36||!magic.every((v,i)=>header[i]===v)||new DataView(header.buffer).getUint32(4)!==packet.length-36)throw Error('Invalid PixelVault packet');const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:header.slice(24),additionalData:header},await key(password,header.slice(8,24)),packet.slice(36)));if(plain.length<4)throw Error('Invalid payload');const n=new DataView(plain.buffer).getUint32(0);if(n>4096||n>plain.length-4)throw Error('Invalid filename');return {name:td.decode(plain.slice(4,4+n)),bytes:plain.slice(4+n)}}
+export function capacity(rgba){return Math.floor(rgba.length/4*3/8)}
+function offset(i){return Math.floor(i/3)*4+i%3}
+export function embed(rgba,packet){if(packet.length>capacity(rgba))throw Error('Image capacity exceeded');for(let i=0;i<packet.length*8;i++){const j=offset(i);rgba[j]=(rgba[j]&254)|((packet[i>>3]>>(7-i%8))&1)}return rgba}
+function read(rgba,n){if(n>capacity(rgba))throw Error('Truncated image');const a=new Uint8Array(n);for(let i=0;i<n*8;i++)a[i>>3]|=(rgba[offset(i)]&1)<<(7-i%8);return a}
+export function extract(rgba){const h=read(rgba,36);if(!magic.every((v,i)=>h[i]===v))throw Error('No supported PixelVault payload');const n=new DataView(h.buffer).getUint32(4);if(n<20||n>capacity(rgba)-36)throw Error('Invalid payload length');return read(rgba,36+n)}

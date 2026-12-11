@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.3.0.
+Local-first encrypted image steganography. Prototype v0.4.0.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -28,4 +28,4 @@ In Settings > Pages select Deploy from a branch, main, / (root).
 
 ## Limitations
 
-Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Camera transfer is not implemented. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.
+Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Experimental optical transfer uses animated QR frames, camera or screenshot input, a 256 KiB encrypted packet limit, SHA-256 reassembly and AES-GCM authentication. QR libraries (qrcode-generator 1.4.4 and jsQR 1.4.0) load from jsDelivr before use; internet is required for initial library loading. Camera requires HTTPS and permission. All frames are required; repeated transmission allows missed frames to be collected. Device compatibility and throughput have not been qualified. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.

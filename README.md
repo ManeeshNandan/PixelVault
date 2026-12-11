@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.7.0.
+Local-first encrypted image steganography. Prototype v0.8.0.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -16,7 +16,7 @@ Local-first encrypted image steganography. Prototype v0.7.0.
 - SHA-256 verification, unordered reassembly, missing-part and duplicate detection.
 - All generated parts are required; no redundancy or damaged-image recovery yet.
 - PNG export, capacity estimation and authenticated extraction.
-- No server-side uploads; QR mode loads external libraries.
+- No server-side uploads; QR dependencies are bundled locally.
 - Experimental PVG5 four-colour 48×48 grids, 480-byte data frames, CRC32 and one XOR parity frame per four data frames.
 - Grid export and tightly cropped upright grid image decoding; no grid camera alignment yet.
 
@@ -27,6 +27,14 @@ Local RGB histograms, channel and LSB views, pixel inspection, capacity estimate
 ## Advanced security
 
 SHA-256 file fingerprints and self-signed ECDSA P-256 ownership claims (not proof of identity, trusted timestamps or legal ownership). Each record creates a fresh key. Repeated-bit blue-channel LSB watermarking supports 512 UTF-8 bytes on a separate PNG cover; it is not JPEG/resize resistant and can overwrite existing steganography. Experimental Shamir threshold sharing splits an AES-GCM encrypted packet of up to 64 KiB into 2–10 binary .pvs files; the threshold and password are required. The custom sharing implementation has not received independent review.
+
+## Offline application
+
+Open the HTTPS application online and confirm offline assets are ready in Settings. The versioned service worker precaches application assets, including QR libraries; no user data is intentionally cached. Browser storage can be evicted. Installation support varies; iOS Safari uses Add to Home Screen. Reload after an update to ensure the entire application uses the latest assets.
+
+## Developer tools
+
+The experimental [Python CLI](python/README.md) supports capacity, encode and decode for single-image PXV1 packets. Multi-file bundles are exported raw. See [protocol documentation](docs/protocol.md).
 
 ## Tests
 
@@ -42,4 +50,4 @@ In Settings > Pages select Deploy from a branch, main, / (root).
 
 ## Limitations
 
-Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Experimental optical transfer uses animated QR frames, camera or screenshot input, a 256 KiB encrypted packet limit, SHA-256 reassembly and AES-GCM authentication. QR libraries (qrcode-generator 1.4.4 and jsQR 1.4.0) load from jsDelivr before use; internet is required for initial library loading. Camera requires HTTPS and permission. All frames are required; repeated transmission allows missed frames to be collected. Device compatibility and throughput have not been qualified. PVG5 also has a 256 KiB encrypted packet limit; one missing data frame per parity group can be reconstructed. Grid receiver requires the exact grid area, not an uncropped screen photograph. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.
+Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Experimental optical transfer uses animated QR frames, camera or screenshot input, a 256 KiB encrypted packet limit, SHA-256 reassembly and AES-GCM authentication. QR libraries are served from the repository and precached by the service worker; internet is required for initial installation or updates. Camera requires HTTPS and permission. All frames are required; repeated transmission allows missed frames to be collected. Device compatibility and throughput have not been qualified. PVG5 also has a 256 KiB encrypted packet limit; one missing data frame per parity group can be reconstructed. Grid receiver requires the exact grid area, not an uncropped screen photograph. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.

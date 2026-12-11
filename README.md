@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.2.0.
+Local-first encrypted image steganography. Prototype v0.3.0.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -12,6 +12,9 @@ Local-first encrypted image steganography. Prototype v0.2.0.
 - Optional adaptive gzip compression and bounded decompression.
 - Individual recovery links and plain-text preview.
 - Reads original v0.1 single-file packets; new bundles require v0.2.
+- Multipart encrypted storage across up to 32 cover images (24 megapixels each).
+- SHA-256 verification, unordered reassembly, missing-part and duplicate detection.
+- All generated parts are required; no redundancy or damaged-image recovery yet.
 - PNG export, capacity estimation and authenticated extraction.
 - No external dependencies or server-side uploads.
 
@@ -25,4 +28,4 @@ In Settings > Pages select Deploy from a branch, main, / (root).
 
 ## Limitations
 
-Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Camera transfer and multi-image storage are not implemented. No independent security audit; use strong passwords and retain original backups.
+Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Camera transfer is not implemented. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.

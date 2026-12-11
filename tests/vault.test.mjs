@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pack,unpack,embed,extract,capacity} from '../codec.mjs';
+import {makeBundle,readBundle} from '../bundle.mjs';
+import {split,readPart,assemble} from '../parts.mjs';
+const te=new TextEncoder();
+test('encrypted PNG pixel packet and authentication',async()=>{const p=await pack(te.encode('hello'),'hello.txt','test password'),rgb=new Uint8ClampedArray(4096).fill(128);embed(rgb,p);assert.deepEqual(extract(rgb),p);assert.equal((await unpack(p,'test password')).name,'hello.txt');p[p.length-1]^=1;await assert.rejects(unpack(p,'test password'));assert.throws(()=>embed(new Uint8Array(4),p),/capacity/)});
+test('compressed bundle round trip and malformed length',async()=>{const data=te.encode('hello '.repeat(400));const b=await makeBundle([{name:'one.txt',bytes:data,text:true},{name:'empty',bytes:new Uint8Array()}]);const entries=await readBundle(b.bytes);assert.deepEqual(entries[0].bytes,data);assert.equal(entries[1].bytes.length,0);const bad=b.bytes.slice();new DataView(bad.buffer).setUint32(5,0xffffffff);await assert.rejects(readBundle(bad),/size/)});
+test('multipart shuffled and duplicate recovery',async()=>{const data=te.encode('abcdefgh'.repeat(50));const fs=await split(data,[200,200,300]);const parts=fs.map(f=>{const rgba=new Uint8ClampedArray(Math.ceil(f.bytes.length*8/3)*4);embed(rgba,f.bytes);return readPart(rgba)});assert.deepEqual(await assemble([...parts.reverse(),parts[0]]),data);await assert.rejects(assemble(parts.slice(1)),/Missing/);parts[0].data[0]^=1;await assert.rejects(assemble(parts),/corrupted/)});
+test('alpha channels unchanged',()=>{const rgba=new Uint8ClampedArray(64).fill(255);embed(rgba,new Uint8Array([0,1,2]));assert.ok(rgba.filter((_,i)=>i%4===3).every(v=>v===255));assert.equal(capacity(rgba),6)});

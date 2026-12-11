@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Release candidate v0.9.6 — experimental security tools, not independently audited.
+Local-first encrypted image steganography. Release candidate v0.9.7 — experimental security tools, not independently audited.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -33,6 +33,8 @@ SHA-256 file fingerprints and self-signed ECDSA P-256 ownership claims (not proo
 Choose tools from the overview, desktop sidebar or mobile dock. Each tool opens its own hash-routed workspace, preserving form state during navigation. QR camera and active optical loops are stopped when leaving their workspace. Existing protocol formats are unchanged. Drag-and-drop zones supplement native file pickers, passwords can be revealed, and length guidance is heuristic rather than an entropy estimate. Separate transmit/receive tabs stop active optical sessions when switching. Generated PNGs have thumbnails and can be downloaded together as an uncompressed ZIP archive.
 
 ## Offline application
+
+Bundled QR engines are loaded during application startup so an already-open session does not require deferred script loading after disconnection. WebKit offline navigation remains under qualification; do not assume Safari offline startup is supported until verified.
 
 Open the HTTPS application online and confirm offline assets are ready in Settings. The versioned service worker precaches application assets, including QR libraries; no user data is intentionally cached. Browser storage can be evicted. Installation support varies; iOS Safari uses Add to Home Screen. Reload after an update to ensure the entire application uses the latest assets.
 

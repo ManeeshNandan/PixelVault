@@ -1,4 +1,4 @@
-const CACHE='pixelvault-v0.9.6';
+const CACHE='pixelvault-v0.9.7';
 const ROOT=new URL('./',self.location.href);
 const ASSETS=['./','index.html','dashboard.css','ux.mjs','zip.mjs','vault-engine.mjs','vault-worker.mjs','worker-client.mjs','app.js','codec.mjs','bundle.mjs','parts.mjs','optical.mjs','optical-ui.mjs','grid.mjs','grid-ui.mjs','lab.mjs','lab-ui.mjs','security.mjs','security-ui.mjs','shell.mjs','manifest.webmanifest','icon.svg','vendor/qrcode.js','vendor/jsQR.js'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})) );await self.skipWaiting()})()));

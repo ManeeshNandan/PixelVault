@@ -1,0 +1,2 @@
+import {run,supported} from './vault-engine.mjs';
+self.onmessage=async({data})=>{if(data.op==='probe'){self.postMessage({type:'ready',supported:supported()});return}try{const result=await run(data.op,data.args,message=>self.postMessage({type:'progress',message}));const transfer=data.op==='decode'?result.map(e=>e.bytes.buffer):[];self.postMessage({type:'result',result},transfer)}catch(e){self.postMessage({type:'error',name:e.name,message:e.message})}};

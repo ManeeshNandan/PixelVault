@@ -10,7 +10,7 @@
 
 [![Launch PixelVault](https://img.shields.io/badge/Launch-PixelVault-00E5FF?style=for-the-badge&labelColor=050505)](https://maneeshnandan.github.io/PixelVault/)
 [![Protocol tests](https://github.com/ManeeshNandan/PixelVault/actions/workflows/test.yml/badge.svg)](https://github.com/ManeeshNandan/PixelVault/actions/workflows/test.yml)
-[![Release candidate](https://img.shields.io/badge/Version-0.9.7_RC-3B0A6B?style=flat-square)](https://github.com/ManeeshNandan/PixelVault)
+[![Version](https://img.shields.io/badge/Version-1.0.0-3B0A6B?style=flat-square)](https://github.com/ManeeshNandan/PixelVault)
 
 [Explore the workspace](#workspace) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Developer tools](#developer-tools) · [Security](#security-and-limitations)
 
@@ -146,10 +146,14 @@ PixelVault/
 ├── lab.mjs / security.mjs # Analysis and security tools
 ├── sw.js                  # Offline asset cache
 ├── vendor/                # Locally bundled QR libraries
-├── python/                # Python SDK and CLI
+├── python/                # Python CLI
 ├── tests/                 # Protocol regression tests
 └── browser-tests/         # Chromium and WebKit qualification
 ```
+
+## Release scope
+
+Version 1.0.0 is the initial stable feature release for the qualified core workflows, subject to the exact-commit release gate. WebKit simulated disconnection remains a separately reported compatibility diagnostic; its failure is not represented as a pass. Actual origin shutdown is a required gate in both browser engines. No claim of universal offline compatibility or independent security certification is made.
 
 ## Validation
 

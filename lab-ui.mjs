@@ -16,3 +16,5 @@ $('labJpeg').onclick=async()=>{if(!original){$('labJpegStatus').textContent='Ana
 $('labExport').onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='pixelvault-analysis.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
 function capacity(){const w=Number($('labW').value),h=Number($('labH').value);$('labCap').textContent=Number.isSafeInteger(w)&&Number.isSafeInteger(h)&&w>0&&h>0&&w<=100000&&h<=100000?Math.floor(w*h*3/8).toLocaleString()+' theoretical bytes (before overhead)':'Enter valid dimensions'}
 $('labW').oninput=$('labH').oninput=capacity;capacity();
+
+$('labQuality').addEventListener('input',()=>{$('labQuality').nextElementSibling.textContent=$('labQuality').value+'%'});

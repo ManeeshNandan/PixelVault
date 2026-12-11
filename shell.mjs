@@ -11,7 +11,7 @@ const links=[...document.querySelectorAll('nav a[data-route]')],pages=[...docume
 let active=null;
 function route(){
  const requested=location.hash.slice(1), id=requested==='vault'?'encode':pages.some(p=>p.dataset.page===requested)?requested:'home';
- if(requested==='main-content'){document.getElementById('main-content').focus();return}
+ if(requested==='main-content'){const main=$('main-content');main.tabIndex=-1;main.focus();if(active!==null)return}
  if(active==='optical'&&id!==active){$('txStop').click();$('rxStop').click()}
  if(active==='pixelLink'&&id!==active)$('gridStop').click();
  for(const p of pages)p.hidden=p.dataset.page!==id;

@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Release candidate v0.9.4 — experimental security tools, not independently audited.
+Local-first encrypted image steganography. Release candidate v0.9.5 — experimental security tools, not independently audited.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 

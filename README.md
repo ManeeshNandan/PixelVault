@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.4.0.
+Local-first encrypted image steganography. Prototype v0.5.0.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -16,7 +16,13 @@ Local-first encrypted image steganography. Prototype v0.4.0.
 - SHA-256 verification, unordered reassembly, missing-part and duplicate detection.
 - All generated parts are required; no redundancy or damaged-image recovery yet.
 - PNG export, capacity estimation and authenticated extraction.
-- No external dependencies or server-side uploads.
+- No server-side uploads; QR mode loads external libraries.
+- Experimental PVG5 four-colour 48×48 grids, 480-byte data frames, CRC32 and one XOR parity frame per four data frames.
+- Grid export and tightly cropped upright grid image decoding; no grid camera alignment yet.
+
+## Tests
+
+Run `node --test tests/*.test.mjs` with Node.js 22.
 
 ## Run locally
 
@@ -28,4 +34,4 @@ In Settings > Pages select Deploy from a branch, main, / (root).
 
 ## Limitations
 
-Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Experimental optical transfer uses animated QR frames, camera or screenshot input, a 256 KiB encrypted packet limit, SHA-256 reassembly and AES-GCM authentication. QR libraries (qrcode-generator 1.4.4 and jsQR 1.4.0) load from jsDelivr before use; internet is required for initial library loading. Camera requires HTTPS and permission. All frames are required; repeated transmission allows missed frames to be collected. Device compatibility and throughput have not been qualified. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.
+Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Experimental optical transfer uses animated QR frames, camera or screenshot input, a 256 KiB encrypted packet limit, SHA-256 reassembly and AES-GCM authentication. QR libraries (qrcode-generator 1.4.4 and jsQR 1.4.0) load from jsDelivr before use; internet is required for initial library loading. Camera requires HTTPS and permission. All frames are required; repeated transmission allows missed frames to be collected. Device compatibility and throughput have not been qualified. PVG5 also has a 256 KiB encrypted packet limit; one missing data frame per parity group can be reconstructed. Grid receiver requires the exact grid area, not an uncropped screen photograph. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.

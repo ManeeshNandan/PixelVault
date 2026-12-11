@@ -1,71 +1,193 @@
+<div align="center">
+
+<img src="icon.svg" alt="PixelVault logo" width="92">
+
 # PixelVault
 
-Local-first encrypted image steganography. Release candidate v0.9.7 — experimental security tools, not independently audited.
+### More than meets the eye.
 
-[Open the web application](https://maneeshnandan.github.io/PixelVault/)
+**A local-first workspace for encrypted image storage, optical data transfer and pixel analysis.**
 
-## Features
+[![Launch PixelVault](https://img.shields.io/badge/Launch-PixelVault-00E5FF?style=for-the-badge&labelColor=050505)](https://maneeshnandan.github.io/PixelVault/)
+[![Protocol tests](https://github.com/ManeeshNandan/PixelVault/actions/workflows/test.yml/badge.svg)](https://github.com/ManeeshNandan/PixelVault/actions/workflows/test.yml)
+[![Release candidate](https://img.shields.io/badge/Version-0.9.7_RC-3B0A6B?style=flat-square)](https://github.com/ManeeshNandan/PixelVault)
 
-- Text and file embedding in RGB least-significant bits.
-- AES-256-GCM authenticated encryption and PBKDF2-SHA256 (600,000 iterations).
-- Multi-file bundles (up to 128 entries and 64 MiB before compression, subject to image capacity).
-- Optional adaptive gzip compression and bounded decompression.
-- Individual recovery links and plain-text preview.
-- Reads original v0.1 single-file packets; new bundles require v0.2.
-- Multipart encrypted storage across up to 32 cover images (24 megapixels each).
-- SHA-256 verification, unordered reassembly, missing-part and duplicate detection.
-- All generated parts are required; no redundancy or damaged-image recovery yet.
-- PNG export, capacity estimation and authenticated extraction.
-- No server-side uploads; QR dependencies are bundled locally.
-- Experimental PVG5 four-colour 48×48 grids, 480-byte data frames, CRC32 and one XOR parity frame per four data frames.
-- Grid export and tightly cropped upright grid image decoding; no grid camera alignment yet.
+[Explore the workspace](#workspace) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Developer tools](#developer-tools) · [Security](#security-and-limitations)
 
-## Image laboratory
+</div>
 
-Local RGB histograms, channel and LSB views, pixel inspection, capacity estimates, RGB MSE/PSNR, mean 8×8 luminance-block SSIM, JPEG simulation and JSON report export. Images are composited on white and limited to 12 MP each. Comparisons require equal dimensions. Recognized packet headers are not authenticated and do not establish general steganography detection.
+---
 
-## Advanced security
+PixelVault turns ordinary images into encrypted data carriers. Hide messages and files in PNGs, transmit encrypted packets using light, inspect image channels and experiment with image security — directly in your browser, without an account or an application backend.
 
-SHA-256 file fingerprints and self-signed ECDSA P-256 ownership claims (not proof of identity, trusted timestamps or legal ownership). Each record creates a fresh key. Repeated-bit blue-channel LSB watermarking supports 512 UTF-8 bytes on a separate PNG cover; it is not JPEG/resize resistant and can overwrite existing steganography. Experimental Shamir threshold sharing splits an AES-GCM encrypted packet of up to 64 KiB into 2–10 binary .pvs files; the threshold and password are required. The custom sharing implementation has not received independent review.
+## Workspace
 
-## Workspace dashboard
+![PixelVault desktop dashboard — actual Chromium screenshot](docs/screenshots/dashboard-desktop.png)
 
-Choose tools from the overview, desktop sidebar or mobile dock. Each tool opens its own hash-routed workspace, preserving form state during navigation. QR camera and active optical loops are stopped when leaving their workspace. Existing protocol formats are unchanged. Drag-and-drop zones supplement native file pickers, passwords can be revealed, and length guidance is heuristic rather than an entropy estimate. Separate transmit/receive tabs stop active optical sessions when switching. Generated PNGs have thumbnails and can be downloaded together as an uncompressed ZIP archive.
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/dashboard-mobile.png" alt="Mobile overview" width="270"><br><b>Mobile overview</b></td>
+<td align="center"><img src="docs/screenshots/encode-mobile.png" alt="Mobile encoding workspace" width="270"><br><b>Encoding workspace</b></td>
+</tr>
+</table>
+</div>
 
-## Offline application
+*Real browser captures from [qualification run 48842558814](https://github.com/ManeeshNandan/PixelVault/actions/runs/48842558814). [Download the original capture archive](https://github.com/ManeeshNandan/PixelVault/actions/runs/48842558814/artifacts/16553438641).*
 
-Bundled QR engines are loaded during application startup so an already-open session does not require deferred script loading after disconnection. WebKit offline navigation remains under qualification; do not assume Safari offline startup is supported until verified.
+## What you can do
 
-Open the HTTPS application online and confirm offline assets are ready in Settings. The versioned service worker precaches application assets, including QR libraries; no user data is intentionally cached. Browser storage can be evicted. Installation support varies; iOS Safari uses Add to Home Screen. Reload after an update to ensure the entire application uses the latest assets.
+| Workspace | Capabilities |
+| :--- | :--- |
+| **Encode** | Hide text and up to 128 file entries in encrypted PNGs; adaptive gzip compression, capacity estimates, multipart storage and ZIP export. |
+| **Decode** | Recover authenticated content using the original password and image set. |
+| **QR transfer** | Send encrypted packets as repeating QR frames; receive through a camera or screenshots. |
+| **PixelLink** | Experimental 48 × 48 four-colour frames, CRC32 and XOR parity recovery. |
+| **Image lab** | RGB histograms, pixel inspection, channel and LSB views, MSE, PSNR, block SSIM, JPEG simulation and JSON reports. |
+| **Security** | SHA-256 fingerprints, self-signed ECDSA records, experimental watermarks and threshold secret sharing. |
+| **Settings** | Offline installation controls, connectivity status and password clearing. |
+
+## Quick start
+
+**[Open PixelVault in your browser](https://maneeshnandan.github.io/PixelVault/)**
+
+### Hide data in an image
+
+1. Open **Encode** and select one or more cover images.
+2. Enter a message or attach files.
+3. Choose a long, unique encryption passphrase.
+4. Generate encrypted PNGs and save every generated part, individually or as a ZIP.
+
+### Recover data
+
+1. Open **Decode** and select all encoded PNGs belonging to the same set.
+2. Enter the original passphrase.
+3. Recover and download the authenticated contents.
+
+> [!IMPORTANT]
+> Preserve the original generated PNGs. JPEG conversion, resizing, screenshots and other pixel modifications can destroy hidden data. Keep separate backups.
+
+### Install for offline use
+
+Open the application online, visit **Settings**, and confirm that offline assets are ready. Use the browser's installation option where available; on iOS, use Safari's Add to Home Screen. Browser cache eviction can remove offline assets. Offline startup is verified under an actual local-server outage in Chromium and WebKit; simulated WebKit disconnection still reports an internal navigation error. Physical-device offline installation remains unqualified.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Text and files] --> B[Bundle and optional gzip]
+    B --> C[AES-256-GCM]
+    P[Passphrase] --> K[PBKDF2-SHA256]
+    K --> C
+    C --> D{Output}
+    D --> E[PNG or multipart PNG]
+    D --> F[QR or colour frames]
+    E --> G[Reassemble and authenticate]
+    F --> G
+    G --> H[Recover files]
+```
+
+The image vault embeds encrypted packet bits in successive RGB least-significant bits. AES-GCM authenticates the packet, with a 256-bit key derived using PBKDF2-HMAC-SHA256 (600,000 iterations). Multipart sets carry SHA-256 integrity metadata and support unordered reassembly. All required parts must be present.
+
+QR and PixelLink transfer encrypted packets rather than original images. Web Workers handle vault encoding, recovery and ZIP generation on supported browsers; a main-thread fallback maintains compatibility.
+
+### Technical limits
+
+| Parameter | Limit |
+|---|---|
+| Uncompressed bundle | 64 MiB, up to 128 entries |
+| Cover images | Up to 32, 24 MP each |
+| Generated multipart PNGs | 256 MiB combined |
+| Optical encrypted packet | 256 KiB |
+| Image laboratory | 12 MP per image |
+| Watermark text | 512 UTF-8 bytes |
+| Threshold encrypted packet | 64 KiB, 2–10 shares |
+
+Limits are not guaranteed achievable on memory-constrained devices. Actual storage depends on image capacity, file sizes and browser resources.
 
 ## Developer tools
 
-The experimental [Python CLI](python/README.md) supports capacity, encode and decode for single-image PXV1 packets. Multi-file bundles are exported raw. See [protocol documentation](docs/protocol.md).
+### Run locally
 
-## Performance and cancellation
+```bash
+git clone https://github.com/ManeeshNandan/PixelVault.git
+cd PixelVault
+python3 -m http.server 8000
+```
 
-Vault encoding, decoding and ZIP generation use a dedicated module worker where supported. Browsers lacking worker canvas support use the existing synchronous-main-thread fallback; cancellation is available for worker jobs only. Image dimensions are checked before allocating canvas pixels, and worker canvases are released after processing. No benchmark or independent security audit is claimed.
+Open **http://localhost:8000**. HTTPS or localhost is required for Web Crypto and camera access. No backend, database or npm installation is required for normal web usage.
 
-## Security hardening
+### Python CLI
 
-A same-origin Content Security Policy restricts script, worker and connection sources. Blob/data image previews are permitted; inline styles remain permitted for the existing interface. Clearing password inputs also restores their masked state. These measures are not a substitute for independent security review.
+```bash
+python -m pip install -r python/requirements.txt
+python python/pixelvault.py capacity cover.png
+python python/pixelvault.py encode cover.png document.pdf encoded.png
+python python/pixelvault.py decode encoded.png recovered.pdf
+```
 
-## Release qualification
+The experimental CLI supports single-image PXV1 packets and prompts for passwords. Multi-file bundles are returned as raw bundle data; multipart and optical formats are not supported by the CLI.
 
-Browser CI runs Chromium and WebKit against the actual local application, testing routes, password visibility, PNG recovery, ZIP download, offline QR generation and narrow viewport layout. See [release checklist](docs/release-checklist.md). Physical camera and mobile installation still require manual checks.
+[Python guide](python/README.md) · [Binary protocol specifications and third-party notices](docs/protocol.md)
 
-## Tests
+## Project architecture
 
-Install Python dependencies with `python -m pip install -r python/requirements.txt`, then run `node --test tests/*.test.mjs` with Node.js 22 and Python 3.12. CI includes bidirectional PXV1 packet interoperability, tampering, bundle, multipart, ZIP, grid and image metric tests.
+```text
+PixelVault/
+├── index.html             # Dashboard and tool workspaces
+├── dashboard.css          # Responsive interface
+├── shell.mjs              # Navigation and installation
+├── ux.mjs                 # File uploads and interaction controls
+├── codec.mjs              # Encryption and pixel embedding
+├── bundle.mjs / parts.mjs  # Bundling and multipart storage
+├── vault-engine.mjs       # Image processing engine
+├── vault-worker.mjs       # Background worker
+├── optical.mjs / grid.mjs # Optical transfer formats
+├── lab.mjs / security.mjs # Analysis and security tools
+├── sw.js                  # Offline asset cache
+├── vendor/                # Locally bundled QR libraries
+├── python/                # Python SDK and CLI
+├── tests/                 # Protocol regression tests
+└── browser-tests/         # Chromium and WebKit qualification
+```
 
-## Run locally
+## Validation
 
-Serve the directory with `python3 -m http.server 8000` and open http://localhost:8000. Web Crypto requires HTTPS or localhost.
+The qualification baseline `c57728e` completed with **27/27 protocol tests** and **15/16 browser cases** passing. Both browser engines passed PNG recovery, ZIP download, mobile layout, offline in-session QR generation and fresh navigation after actual origin shutdown. One WebKit simulated-offline navigation case failed with an internal browser error. A user also reported that the app works on their mobile; detailed device and offline test scope were not supplied.
 
-## Deployment
+[Protocol evidence](https://github.com/ManeeshNandan/PixelVault/actions/runs/48842558870) · [Browser evidence](https://github.com/ManeeshNandan/PixelVault/actions/runs/48842558814) · [Release checklist](docs/release-checklist.md)
 
-In Settings > Pages select Deploy from a branch, main, / (root).
+```bash
+python -m pip install -r python/requirements.txt
+node --test tests/*.test.mjs
+npm install --no-save --no-package-lock @playwright/test@1.56.1
+npx playwright install chromium webkit
+npx playwright test
+```
 
-## Limitations
+## Security and limitations
 
-Keep encoded PNGs unchanged. Compression, resizing and screenshots may destroy data. Experimental optical transfer uses animated QR frames, camera or screenshot input, a 256 KiB encrypted packet limit, SHA-256 reassembly and AES-GCM authentication. QR libraries are served from the repository and precached by the service worker; internet is required for initial installation or updates. Camera requires HTTPS and permission. All frames are required; repeated transmission allows missed frames to be collected. Device compatibility and throughput have not been qualified. PVG5 also has a 256 KiB encrypted packet limit; one missing data frame per parity group can be reconstructed. Grid receiver requires the exact grid area, not an uncropped screen photograph. Multipart images require v0.3 or newer. Generated multipart PNGs are capped at 256 MiB combined. No independent security audit; use strong passwords and retain original backups.
+- Data is processed locally. The offline service worker intentionally caches application assets, not selected user files or passwords. QR libraries are bundled locally.
+- Same-origin Content Security Policy restricts scripts, workers and network connections; inline styles and blob/data image previews are permitted.
+- Steganography is not guaranteed undetectable. Use a unique, strong passphrase and retain backups.
+- Ownership records are self-signed and do not establish trusted identity, legal ownership or trusted timestamps.
+- Experimental watermarks can overwrite existing hidden data and are not JPEG-resistant.
+- Experimental threshold sharing uses an unaudited implementation; recovery requires the threshold number of shares and the password.
+- PixelLink requires tightly cropped upright grid images; live camera alignment is not implemented. QR camera operation requires permission and HTTPS.
+- No independent security audit or representative performance benchmark has been completed.
+
+## Contributing
+
+Bug reports, reproducible test cases, accessibility improvements and protocol reviews are welcome. Please include your browser, device, steps to reproduce and non-sensitive sample data. Never attach passwords or confidential files.
+
+[Report an issue](https://github.com/ManeeshNandan/PixelVault/issues) · [Source repository](https://github.com/ManeeshNandan/PixelVault)
+
+---
+
+<div align="center">
+
+**PixelVault — Your images. Your data.**
+
+Built for local-first exploration of image steganography and optical transfer.
+
+</div>

@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.5.0.
+Local-first encrypted image steganography. Prototype v0.6.0.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -19,6 +19,10 @@ Local-first encrypted image steganography. Prototype v0.5.0.
 - No server-side uploads; QR mode loads external libraries.
 - Experimental PVG5 four-colour 48×48 grids, 480-byte data frames, CRC32 and one XOR parity frame per four data frames.
 - Grid export and tightly cropped upright grid image decoding; no grid camera alignment yet.
+
+## Image laboratory
+
+Local RGB histograms, channel and LSB views, pixel inspection, capacity estimates, RGB MSE/PSNR, mean 8×8 luminance-block SSIM, JPEG simulation and JSON report export. Images are composited on white and limited to 12 MP each. Comparisons require equal dimensions. Recognized packet headers are not authenticated and do not establish general steganography detection.
 
 ## Tests
 

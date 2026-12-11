@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.8.0.
+Local-first encrypted image steganography. Prototype v0.9.0 preview.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -27,6 +27,10 @@ Local RGB histograms, channel and LSB views, pixel inspection, capacity estimate
 ## Advanced security
 
 SHA-256 file fingerprints and self-signed ECDSA P-256 ownership claims (not proof of identity, trusted timestamps or legal ownership). Each record creates a fresh key. Repeated-bit blue-channel LSB watermarking supports 512 UTF-8 bytes on a separate PNG cover; it is not JPEG/resize resistant and can overwrite existing steganography. Experimental Shamir threshold sharing splits an AES-GCM encrypted packet of up to 64 KiB into 2–10 binary .pvs files; the threshold and password are required. The custom sharing implementation has not received independent review.
+
+## Workspace dashboard
+
+Choose tools from the overview, desktop sidebar or mobile dock. Each tool opens its own hash-routed workspace, preserving form state during navigation. QR camera and active optical loops are stopped when leaving their workspace (pending sender initialization is not yet fully cancellable). Existing protocol formats are unchanged.
 
 ## Offline application
 

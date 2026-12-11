@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.1.0.
+Local-first encrypted image steganography. Prototype v0.2.0.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -8,6 +8,10 @@ Local-first encrypted image steganography. Prototype v0.1.0.
 
 - Text and file embedding in RGB least-significant bits.
 - AES-256-GCM authenticated encryption and PBKDF2-SHA256 (600,000 iterations).
+- Multi-file bundles (up to 128 entries and 64 MiB before compression, subject to image capacity).
+- Optional adaptive gzip compression and bounded decompression.
+- Individual recovery links and plain-text preview.
+- Reads original v0.1 single-file packets; new bundles require v0.2.
 - PNG export, capacity estimation and authenticated extraction.
 - No external dependencies or server-side uploads.
 

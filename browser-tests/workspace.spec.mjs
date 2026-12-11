@@ -19,7 +19,7 @@ test('PNG encode, wrong password, authenticated recovery and ZIP',async({page})=
  const zipped=page.waitForEvent('download');await page.locator('#zipAll').click();expect((await zipped).suggestedFilename()).toBe('pixelvault-images.zip');
  await page.locator('nav [data-route=decode]').click();await page.locator('#encoded').setInputFiles({name:'encoded.png',mimeType:'image/png',buffer:bytes});await page.locator('#dpw').fill('wrong');await page.locator('#decode').click();await expect(page.locator('#decStatus')).toContainText('Wrong password',{timeout:30000});await page.locator('#dpw').fill('test password');await page.locator('#decode').click();await expect(page.locator('#recovered pre')).toHaveText('PixelVault browser round trip',{timeout:30000});
 });
-test('offline dashboard and local QR libraries',async({page,context})=>{
+test('offline dashboard and local QR libraries @emulated-offline',async({page,context})=>{
  await page.goto(root+'#settings');await expect(page.locator('#offlineState')).toHaveText('Offline assets ready',{timeout:30000});await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))});
  await context.setOffline(true);await page.goto(root+'index.html?offline-check=1#settings');await expect(page.locator('[data-page=settings]')).toBeVisible();await page.locator('nav [data-route=optical]').click();await page.locator('#txText').fill('offline test');await page.locator('#txPw').fill('test password');await page.locator('#txStart').click();await expect(page.locator('#qr')).toBeVisible({timeout:30000});await page.locator('#txStop').click();
 });

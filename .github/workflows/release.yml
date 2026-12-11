@@ -1,0 +1,43 @@
+name: Publish stable v1.0.0
+on:
+  workflow_run:
+    workflows: ["Protocol tests", "Browser qualification"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: pixelvault-stable-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish exact qualified source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          grep -q 'v1.0.0' index.html
+          grep -q 'pixelvault-v1.0.0' sw.js
+          test -s docs/screenshots/dashboard-desktop.png
+          test -s docs/screenshots/dashboard-mobile.png
+          test -s docs/screenshots/encode-mobile.png
+          for workflow in test.yml browser.yml; do
+            result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$sha&event=push&per_page=100" --jq '[.workflow_runs[] | select(.status=="completed" and .conclusion=="success")] | length')"
+            if [ "$result" -eq 0 ]; then
+              echo "Release gate not yet satisfied for $workflow at $sha"
+              exit 0
+            fi
+          done
+          if gh release view v1.0.0 >/dev/null 2>&1; then echo "Release already exists"; exit 0; fi
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$sha"
+          gh release create v1.0.0 --target "$sha" --title "PixelVault v1.0.0 — Initial Stable Release" --notes-file docs/release-1.0.0.md --latest

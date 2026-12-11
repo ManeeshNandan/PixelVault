@@ -6,7 +6,7 @@ window.addEventListener('appinstalled',()=>{$('installApp').hidden=true});
 function connection(){const state=navigator.onLine?'Online':'Offline';$('networkState').textContent=state;$('topNetwork').textContent=state;$('topNetwork').parentElement.toggleAttribute('data-offline',!navigator.onLine)}
 window.addEventListener('online',connection);window.addEventListener('offline',connection);connection();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(async()=>{await navigator.serviceWorker.ready;$('offlineState').textContent='Offline assets ready';}).catch(e=>{$('offlineState').textContent='Offline setup unavailable: '+e.message})}else $('offlineState').textContent='Offline caching unsupported';
-$('clearPasswords').onclick=()=>{document.querySelectorAll('input[type=password]').forEach(e=>e.value='');$('settingsStatus').textContent='Password inputs cleared. Active operations and downloaded files are not affected.'};
+$('clearPasswords').onclick=()=>{document.querySelectorAll('input[type=password],input[data-secret]').forEach(e=>{e.value='';e.dispatchEvent(new Event('input'))});$('settingsStatus').textContent='Password inputs cleared. Active operations and downloaded files are not affected.'};
 const links=[...document.querySelectorAll('nav a[data-route]')],pages=[...document.querySelectorAll('[data-page]')];
 let active=null;
 function route(){

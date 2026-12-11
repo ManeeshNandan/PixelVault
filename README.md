@@ -1,6 +1,6 @@
 # PixelVault
 
-Local-first encrypted image steganography. Prototype v0.9.1 preview.
+Local-first encrypted image steganography. Prototype v0.9.2 preview.
 
 [Open the web application](https://maneeshnandan.github.io/PixelVault/)
 
@@ -40,9 +40,13 @@ Open the HTTPS application online and confirm offline assets are ready in Settin
 
 The experimental [Python CLI](python/README.md) supports capacity, encode and decode for single-image PXV1 packets. Multi-file bundles are exported raw. See [protocol documentation](docs/protocol.md).
 
+## Performance and cancellation
+
+Vault encoding, decoding and ZIP generation use a dedicated module worker where supported. Browsers lacking worker canvas support use the existing synchronous-main-thread fallback; cancellation is available for worker jobs only. Image dimensions are checked before allocating canvas pixels, and worker canvases are released after processing. No benchmark or independent security audit is claimed.
+
 ## Tests
 
-Run `node --test tests/*.test.mjs` with Node.js 22.
+Install Python dependencies with `python -m pip install -r python/requirements.txt`, then run `node --test tests/*.test.mjs` with Node.js 22 and Python 3.12. CI includes bidirectional PXV1 packet interoperability, tampering, bundle, multipart, ZIP, grid and image metric tests.
 
 ## Run locally
 

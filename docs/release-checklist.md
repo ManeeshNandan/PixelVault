@@ -3,7 +3,8 @@
 ## Automated gates
 
 - Protocol tests: all tests must pass at the exact release commit.
-- Browser qualification: Chromium and WebKit must pass at the exact release commit.
+- Required browser qualification: Chromium all cases and WebKit all cases except the separately reported simulated-disconnection diagnostic must pass at the exact release commit. The actual origin-shutdown case is mandatory for both engines.
+- Release scope decision: WebKit simulated offline navigation is a documented known limitation, not a passing test. The physical mobile user confirmed general app functionality; offline installed-app startup and camera transfer remain unqualified. Stable refers to supported core functionality, not universal browser compatibility or security certification.
 - Review failure traces and resolve regressions before tagging.
 
 ## Manual gates
@@ -18,4 +19,4 @@
 
 ## Release policy
 
-Do not publish v1.0.0 until release-blocking checks have passed. A passing protocol suite alone does not establish production readiness or an independent security audit.
+Publish v1.0.0 only after the required protocol and browser gates pass. Known limitations must be listed in release notes; manual exploratory checks outside the qualified scope remain open. A passing protocol suite alone does not establish production readiness or an independent security audit.

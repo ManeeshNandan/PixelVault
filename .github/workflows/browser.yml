@@ -22,8 +22,8 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - name: Required browser qualification
         run: |
-          npx playwright test --project=chromium
-          npx playwright test --project=webkit --grep-invert @emulated-offline
+          npx playwright test --project=chromium --output=chromium-results
+          npx playwright test --project=webkit --grep-invert @emulated-offline --output=webkit-results
       - name: WebKit simulated disconnection diagnostic (known limitation)
         continue-on-error: true
         run: npx playwright test --project=webkit --grep @emulated-offline --output=offline-diagnostic-results
@@ -32,5 +32,6 @@ jobs:
         with:
           name: browser-qualification-evidence
           path: |
-            test-results/
+            chromium-results/
+            webkit-results/
             offline-diagnostic-results/
